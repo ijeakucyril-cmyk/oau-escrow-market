@@ -10,7 +10,8 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-const NOVAC_BASE_URL = process.env.NOVAC_BASE_URL || 'https://api.novacpayment.com';
+const rawNovacUrl = (process.env.NOVAC_BASE_URL || 'https://api.novacpayment.com').trim();
+const NOVAC_BASE_URL = rawNovacUrl.replace(/^\[([^\]]+)\]\([^)]+\)$/, '$1').replace(/\/+$/, '');
 const SERVICE_FEE_NGN = 50; // Flat ₦50 service fee retained on platform
 
 // Ensure upload folders exist
