@@ -331,6 +331,18 @@ app.post('/api/orders/checkout', requireVerifiedStudent, async (req, res) => {
         message: 'NOVAC_PUBLIC_KEY not set in .env — using instant hackathon demo checkout.'
       });
     }
+    const rawAppUrl = (process.env.APP_URL || `${req.protocol}://${req.get('host')}`).trim();
+    const appUrl = rawAppUrl.replace(/^\[([^\]]+)\]\([^)]+\)$/, '$1').replace(/\/+$/, '');
+
+    const novacPayload = {
+      transactionReference,
+      amount: totalAmountNgn,
+      currency: 'NGN',
+      redirectUrl: `${appUrl}/?reference=${transactionReference}`,
+      customerEmail: req.user.email,
+      customerName: req.user.fullName,
+      metaData: JSON.stringify({ orderId: order.id, listingId: listing.id })
+    };
 
    
 
