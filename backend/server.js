@@ -28,8 +28,17 @@ const storage = multer.diskStorage({
 const upload = multer({ storage, limits: { fileSize: 5 * 1024 * 1024 } });
 
 // Serve uploaded images and the frontend folder directly
+const frontendDir = path.resolve(__dirname, '..', 'frontend');
 app.use('/uploads', express.static(uploadDir));
-app.use(express.static(path.join(__dirname, '../frontend')));
+app.use(express.static(frontendDir));
+
+app.get('/', (_req, res) => {
+  const indexPath = path.join(frontendDir, 'index.html');
+  if (fs.existsSync(indexPath)) {
+    return res.sendFile(indexPath);
+  }
+  res.status(500).send(`index.html not found at ${indexPath}`);
+});
 
 // ============================================================================
 // IN-MEMORY STORE (Pre-seeded with OAU demo accounts & items)
