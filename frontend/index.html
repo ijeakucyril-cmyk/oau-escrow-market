@@ -44,16 +44,27 @@
           <strong id="platformRevenueDisplay" class="text-[#F5B800] ml-1">₦0</strong>
         </div>
 
-        <select id="activeUserSelect" onchange="switchUser(this.value)" class="bg-blue-900 text-white text-xs border border-blue-600 rounded-lg px-2.5 py-2 font-medium">
-        </select>
+        <div id="guestAuthButtons" class="flex items-center gap-2">
+          <button onclick="openModal('loginModal')" class="text-xs font-bold px-3.5 py-2 rounded-lg border border-[#F5B800] text-[#F5B800] hover:bg-[#F5B800] hover:text-[#0B1F4D] transition">
+            Sign In
+          </button>
+          <button onclick="openModal('verifyModal')" class="text-xs font-extrabold px-3.5 py-2 rounded-lg bg-[#F5B800] text-[#0B1F4D] hover:bg-yellow-400 transition shadow">
+            Sign Up
+          </button>
+        </div>
 
-        <button onclick="openModal('verifyModal')" class="text-xs font-semibold px-3 py-2 rounded-lg border border-[#F5B800] text-[#F5B800] hover:bg-[#F5B800] hover:text-[#0B1F4D] transition">
-          + Verify Student ID
-        </button>
-
-        <button onclick="openModal('sellModal')" class="text-xs font-bold px-3.5 py-2 rounded-lg bg-[#F5B800] text-[#0B1F4D] hover:bg-yellow-400 transition shadow">
-          + Sell Item
-        </button>
+        <div id="userAuthControls" class="hidden flex-wrap items-center gap-2">
+          <div class="bg-blue-900/90 border border-blue-600 px-3 py-1.5 rounded-lg text-xs">
+            <span id="loggedInName" class="font-bold text-white"></span>
+            <span id="loggedInMatric" class="text-[#F5B800] ml-1 font-mono"></span>
+          </div>
+          <button onclick="openModal('sellModal')" class="text-xs font-extrabold px-3.5 py-2 rounded-lg bg-[#F5B800] text-[#0B1F4D] hover:bg-yellow-400 transition shadow">
+            + Sell Item
+          </button>
+          <button onclick="logoutUser()" class="text-xs font-semibold px-3 py-2 rounded-lg bg-red-600/90 text-white hover:bg-red-700 transition">
+            Sign Out
+          </button>
+        </div>
       </div>
     </div>
   </header>
@@ -112,26 +123,31 @@
   </main>
 
   <!-- MODAL: STUDENT ID SIGN-UP / VERIFICATION -->
+ <!-- MODAL: SIGN UP -->
   <div id="verifyModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border-t-4 border-[#F5B800]">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border-t-4 border-[#F5B800] max-h-[92vh] overflow-y-auto">
       <div class="flex justify-between items-center mb-4">
-        <h3 class="font-extrabold text-[#0B1F4D] text-lg">OAU Student ID Verification</h3>
+        <h3 class="font-extrabold text-[#0B1F4D] text-lg">Create OAU Student Account</h3>
         <button onclick="closeModal('verifyModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
       </div>
       <form id="verifyForm" onsubmit="handleStudentRegister(event)" class="space-y-3 text-sm">
         <div>
-          <label class="block font-semibold text-xs mb-1">Full Name (as on OAU ID)</label>
+          <label class="block font-semibold text-xs mb-1">Full Name (as on OAU ID) *</label>
           <input name="fullName" required placeholder="e.g. Ijeaku Cyril" class="w-full border rounded-lg px-3 py-2" />
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="block font-semibold text-xs mb-1">Matric Number</label>
+            <label class="block font-semibold text-xs mb-1">Matric Number *</label>
             <input name="matricNo" required placeholder="CSC/2024/089" class="w-full border rounded-lg px-3 py-2" />
           </div>
           <div>
-            <label class="block font-semibold text-xs mb-1">OAU Email</label>
+            <label class="block font-semibold text-xs mb-1">OAU Email *</label>
             <input name="email" type="email" required placeholder="name@student.oauife.edu.ng" class="w-full border rounded-lg px-3 py-2" />
           </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-xs mb-1">Create Password *</label>
+          <input name="password" type="password" minlength="6" required placeholder="Minimum 6 characters" class="w-full border rounded-lg px-3 py-2" />
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
@@ -145,7 +161,7 @@
             </select>
           </div>
           <div>
-            <label class="block font-semibold text-xs mb-1">Account Number</label>
+            <label class="block font-semibold text-xs mb-1">Account Number *</label>
             <input name="accountNumber" required maxlength="10" placeholder="0123456789" class="w-full border rounded-lg px-3 py-2" />
           </div>
         </div>
@@ -154,8 +170,42 @@
           <input name="idPhoto" type="file" accept="image/*" required class="w-full text-xs border rounded-lg p-2 bg-slate-50" />
         </div>
         <button type="submit" class="w-full py-2.5 rounded-lg bg-[#0B1F4D] text-[#F5B800] font-bold hover:bg-blue-900 transition">
-          Submit & Verify Student ID
+          Sign Up & Verify Student ID
         </button>
+        <p class="text-center text-xs text-slate-500 pt-1">
+          Already verified? <button type="button" onclick="closeModal('verifyModal'); openModal('loginModal');" class="text-[#0B1F4D] font-bold underline">Sign In</button>
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: SIGN IN -->
+  <div id="loginModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border-t-4 border-[#0B1F4D]">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="font-extrabold text-[#0B1F4D] text-lg">Sign In to EscrowMarket</h3>
+        <button onclick="closeModal('loginModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <form onsubmit="handleStudentLogin(event)" class="space-y-3 text-sm">
+        <div>
+          <label class="block font-semibold text-xs mb-1">OAU Email or Matric Number *</label>
+          <input id="loginIdentifier" required placeholder="e.g. CSC/2023/042 or name@student.oauife.edu.ng" class="w-full border rounded-lg px-3 py-2" />
+        </div>
+        <div>
+          <label class="block font-semibold text-xs mb-1">Password *</label>
+          <input id="loginPassword" type="password" required placeholder="Enter your password" class="w-full border rounded-lg px-3 py-2" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-lg bg-[#F5B800] text-[#0B1F4D] font-extrabold hover:bg-yellow-400 transition">
+          Sign In
+        </button>
+        <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-[11px] text-slate-600">
+          <strong>Hackathon Quick-Test Logins (Password: <code>password123</code>):</strong><br />
+          • Buyer: <code>MED/2024/118</code><br />
+          • Seller: <code>CSC/2023/042</code>
+        </div>
+        <p class="text-center text-xs text-slate-500">
+          New OAU student? <button type="button" onclick="closeModal('loginModal'); openModal('verifyModal');" class="text-[#0B1F4D] font-bold underline">Create Account</button>
+        </p>
       </form>
     </div>
   </div>
@@ -252,34 +302,52 @@
   </div>
 
   <script>
-    const API_BASE = '/api';
+  const API_BASE = '/api';
     let currentCategory = 'All';
-    let currentUserId = localStorage.getItem('oau_user_id') || 'usr_buyer_1';
+    let currentUserId = localStorage.getItem('oau_user_id') || '';
+    let currentUser = null;
 
     async function initApp() {
-      await loadUsers();
+      await restoreSession();
       await checkNovacReturn();
       await loadListings();
       await loadDashboard();
     }
 
-    async function loadUsers() {
-      const res = await fetch(`${API_BASE}/users`);
+    async function restoreSession() {
+      if (!currentUserId) {
+        updateAuthUI(null);
+        return;
+      }
+      const res = await fetch(`${API_BASE}/auth/me`, {
+        headers: { 'x-user-id': currentUserId }
+      });
+      if (!res.ok) {
+        localStorage.removeItem('oau_user_id');
+        currentUserId = '';
+        updateAuthUI(null);
+        return;
+      }
       const data = await res.json();
-      const select = document.getElementById('activeUserSelect');
-      select.innerHTML = data.users
-        .map(
-          (u) =>
-            `<option value="${u.id}" ${u.id === currentUserId ? 'selected' : ''}>${u.fullName} (${u.matricNo})</option>`
-        )
-        .join('');
+      updateAuthUI(data.user);
     }
 
-    function switchUser(userId) {
-      currentUserId = userId;
-      localStorage.setItem('oau_user_id', userId);
-      loadListings();
-      loadDashboard();
+    function updateAuthUI(user) {
+      currentUser = user;
+      const guestBtns = document.getElementById('guestAuthButtons');
+      const userControls = document.getElementById('userAuthControls');
+
+      if (user) {
+        guestBtns.classList.add('hidden');
+        userControls.classList.remove('hidden');
+        userControls.classList.add('flex');
+        document.getElementById('loggedInName').textContent = user.fullName;
+        document.getElementById('loggedInMatric').textContent = `(${user.matricNo})`;
+      } else {
+        guestBtns.classList.remove('hidden');
+        userControls.classList.add('hidden');
+        userControls.classList.remove('flex');
+      }
     }
 
     async function handleStudentRegister(e) {
@@ -294,12 +362,47 @@
 
       currentUserId = data.user.id;
       localStorage.setItem('oau_user_id', currentUserId);
+      updateAuthUI(data.user);
       closeModal('verifyModal');
       e.target.reset();
-      await loadUsers();
-      alert(`Welcome ${data.user.fullName}! Your OAU Student ID is verified.`);
+      await loadListings();
+      await loadDashboard();
+      alert(data.message);
     }
 
+    async function handleStudentLogin(e) {
+      e.preventDefault();
+      const identifier = document.getElementById('loginIdentifier').value;
+      const password = document.getElementById('loginPassword').value;
+
+      const res = await fetch(`${API_BASE}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier, password })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error);
+
+      currentUserId = data.user.id;
+      localStorage.setItem('oau_user_id', currentUserId);
+      updateAuthUI(data.user);
+      closeModal('loginModal');
+      e.target.reset();
+      await loadListings();
+      await loadDashboard();
+      alert(data.message);
+    }
+
+    function logoutUser() {
+      localStorage.removeItem('oau_user_id');
+      currentUserId = '';
+      updateAuthUI(null);
+      document.getElementById('purchasesGrid').innerHTML =
+        '<p class="text-sm text-slate-500">Please sign in to view your purchases.</p>';
+      document.getElementById('sellerOrdersGrid').innerHTML =
+        '<p class="text-sm text-slate-500">Please sign in to view your pending seller orders.</p>';
+      loadListings();
+    }
     async function handleCreateListing(e) {
       e.preventDefault();
       const formData = new FormData(e.target);

@@ -44,7 +44,7 @@ app.get('/', (_req, res) => {
 // IN-MEMORY STORE (Pre-seeded with OAU demo accounts & items)
 // ============================================================================
 const db = {
-  users: new Map([
+ users: new Map([
     [
       'usr_buyer_1',
       {
@@ -52,6 +52,7 @@ const db = {
         fullName: 'Chidinma Okafor',
         email: 'chidinma.okafor@student.oauife.edu.ng',
         matricNo: 'MED/2024/118',
+        passwordHash: bcrypt.hashSync('password123', 10),
         isVerified: true,
         idCardImageUrl: '',
         bankCode: '044',
@@ -66,6 +67,7 @@ const db = {
         fullName: 'Adekunle Tobi',
         email: 'tobi.adekunle@student.oauife.edu.ng',
         matricNo: 'CSC/2023/042',
+        passwordHash: bcrypt.hashSync('password123', 10),
         isVerified: true,
         idCardImageUrl: '',
         bankCode: '058',
@@ -140,35 +142,78 @@ function requireVerifiedStudent(req, res, next) {
 // ============================================================================
 // 1. AUTH & STUDENT ID VERIFICATION (With Photo Evidence Upload)
 // ============================================================================
-app.get('/api/users', (_req, res) => {
-  res.json({ users: Array.from(db.users.values()) });
+function sanitizeUser(user) {
+  const { passwordHash, ...safeUser } = user;
+  return safeUser;
+}
+
+app.get('/api/auth/me', (req, res) => {
+  const userId = req.headers['x-user-id'];
+  const user = db.users.get(userId);
+  if (!user) return res.status(401).json({ error: 'Not signed in' });
+  res.json({ user: sanitizeUser(user) });
 });
 
-app.post('/api/auth/register', upload.single('idPhoto'), (req, res) => {
-  const { fullName, email, matricNo, bankCode, accountNumber, accountName } = req.body;
-  if (!fullName || !email || !matricNo || !req.file) {
+app.post('/api/auth/register', upload.single('idPhoto'), async (req, res) => {
+  const { fullName, email, matricNo, password, bankCode, accountNumber, accountName } = req.body;
+
+  if (!fullName || !email || !matricNo || !password || !req.file) {
     return res.status(400).json({
-      error: 'Full name, OAU email, matric number, and Student ID picture are required.'
+      error: 'Full name, OAU email, matric number, password, and Student ID picture are required.'
     });
+  }
+  if (password.length < 6) {
+    return res.status(400).json({ error: 'Password must be at least 6 characters.' });
+  }
+
+  const normalizedEmail = email.trim().toLowerCase();
+  const normalizedMatric = matricNo.trim().toUpperCase();
+
+  const existing = Array.from(db.users.values()).find(
+    (u) => u.email === normalizedEmail || u.matricNo === normalizedMatric
+  );
+  if (existing) {
+    return res.status(400).json({ error: 'An account with this email or matric number already exists.' });
   }
 
   const id = `usr_${Date.now()}`;
+  const passwordHash = await bcrypt.hash(password, 10);
+
   const user = {
     id,
-    fullName,
-    email,
-    matricNo: matricNo.toUpperCase(),
-    isVerified: true, // Auto-approved for hackathon demo
+    fullName: fullName.trim(),
+    email: normalizedEmail,
+    matricNo: normalizedMatric,
+    passwordHash,
+    isVerified: true,
     idCardImageUrl: `/uploads/${req.file.filename}`,
     bankCode: bankCode || '058',
     accountNumber: accountNumber || '0000000000',
-    accountName: (accountName || fullName).toUpperCase()
+    accountName: (accountName || fullName).trim().toUpperCase()
   };
 
   db.users.set(id, user);
-  res.status(201).json({ message: 'OAU Student ID verified!', user });
+  res.status(201).json({ message: 'Account created & OAU Student ID verified!', user: sanitizeUser(user) });
 });
 
+app.post('/api/auth/login', async (req, res) => {
+  const { identifier, password } = req.body;
+  if (!identifier || !password) {
+    return res.status(400).json({ error: 'Enter your OAU email or matric number and password.' });
+  }
+
+  const cleanId = identifier.trim().toLowerCase();
+  const user = Array.from(db.users.values()).find(
+    (u) => u.email.toLowerCase() === cleanId || u.matricNo.toLowerCase() === cleanId
+  );
+
+  if (!user) return res.status(401).json({ error: 'No student account found with those details.' });
+
+  const validPassword = await bcrypt.compare(password, user.passwordHash);
+  if (!validPassword) return res.status(401).json({ error: 'Incorrect password.' });
+
+  res.json({ message: `Welcome back, ${user.fullName}!`, user: sanitizeUser(user) });
+});
 // ============================================================================
 // 2. MARKETPLACE LISTINGS (Categories + Picture + Mandatory Faults)
 // ============================================================================
