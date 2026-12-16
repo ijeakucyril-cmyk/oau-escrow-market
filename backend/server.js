@@ -332,29 +332,23 @@ app.post('/api/orders/checkout', requireVerifiedStudent, async (req, res) => {
       });
     }
 
-    const appUrl = process.env.APP_URL || `${req.protocol}://${req.get('host')}`;
+   
 
     const novacRes = await fetch(`${NOVAC_BASE_URL}/api/v1/initiate`, {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${process.env.NOVAC_PUBLIC_KEY}`,
+        Authorization: `Bearer ${process.env.NOVAC_PUBLIC_KEY.trim()}`,
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({
-        transactionReference,
-        amount: totalAmountNgn,
-        currency: 'NGN',
-        redirectUrl: `${appUrl}/?reference=${transactionReference}`,
-        customerEmail: req.user.email,
-        customerName: req.user.fullName,
-        metaData: JSON.stringify({ orderId: order.id, listingId: listing.id })
-      })
+      body: JSON.stringify(novacPayload)
     });
 
     const novacData = await novacRes.json();
+    console.log('Novac initiate response:', novacRes.status, JSON.stringify(novacData));
+
     if (!novacRes.ok || !novacData.status) {
       return res.status(502).json({
-        error: novacData.message || 'Novac checkout initiation failed',
+        error: `${novacData.message || 'Novac checkout initiation failed'} | Details: ${JSON.stringify(novacData)}`,
         details: novacData
       });
     }
