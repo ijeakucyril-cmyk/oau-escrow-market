@@ -484,6 +484,11 @@
         .join('');
     }
     async function startNovacCheckout(listingId) {
+      if (!currentUserId) {
+        alert('Please sign in or create an OAU account first.');
+        openModal('loginModal');
+        return;
+      }
       const res = await fetch(`${API_BASE}/orders/checkout`, {
         method: 'POST',
         headers: {

@@ -331,6 +331,8 @@ app.post('/api/orders/checkout', requireVerifiedStudent, async (req, res) => {
       });
     }
 
+    const appUrl = process.env.APP_URL || `${req.protocol}://${req.get('host')}`;
+
     const novacRes = await fetch(`${NOVAC_BASE_URL}/api/v1/initiate`, {
       method: 'POST',
       headers: {
@@ -341,7 +343,7 @@ app.post('/api/orders/checkout', requireVerifiedStudent, async (req, res) => {
         transactionReference,
         amount: totalAmountNgn,
         currency: 'NGN',
-        redirectUrl: `${process.env.APP_URL}/?reference=${transactionReference}`,
+        redirectUrl: `${appUrl}/?reference=${transactionReference}`,
         customerEmail: req.user.email,
         customerName: req.user.fullName,
         metaData: JSON.stringify({ orderId: order.id, listingId: listing.id })
@@ -363,7 +365,7 @@ app.post('/api/orders/checkout', requireVerifiedStudent, async (req, res) => {
     });
   } catch (err) {
     console.error('Checkout error:', err);
-    res.status(500).json({ error: 'Server error initiating Novac checkout' });
+    res.status(500).json({ error: `Server error initiating Novac checkout: ${err.message}` });
   }
 });
 
