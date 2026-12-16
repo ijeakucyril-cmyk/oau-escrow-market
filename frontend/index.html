@@ -327,7 +327,6 @@
       });
       loadListings();
     }
-
     async function loadListings() {
       const res = await fetch(`${API_BASE}/listings?category=${encodeURIComponent(currentCategory)}`);
       const data = await res.json();
@@ -337,6 +336,18 @@
       grid.innerHTML = data.listings
         .map((item) => {
           const isAvailable = item.status === 'AVAILABLE';
+          const isOwner = item.sellerId === currentUserId;
+
+          const actionButton = isOwner
+            ? isAvailable
+              ? `<button onclick="deleteListing('${item.id}')" class="w-full py-2.5 rounded-lg font-extrabold text-xs bg-red-600 text-white hover:bg-red-700 transition">Delete My Listing</button>`
+              : `<button disabled class="w-full py-2.5 rounded-lg font-extrabold text-xs bg-slate-200 text-slate-500 cursor-not-allowed">${item.status}</button>`
+            : `<button onclick="startNovacCheckout('${item.id}')" ${!isAvailable ? 'disabled' : ''} class="w-full py-2.5 rounded-lg font-extrabold text-xs transition ${
+                isAvailable
+                  ? 'bg-[#F5B800] text-[#0B1F4D] hover:bg-yellow-400 shadow-sm'
+                  : 'bg-slate-200 text-slate-500 cursor-not-allowed'
+              }">${isAvailable ? `Pay ₦${(item.priceNgn + 50).toLocaleString()} via Novac (Includes ₦50 Fee)` : item.status}</button>`;
+
           return `
           <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm flex flex-col">
             <div class="relative h-48 bg-slate-100">
@@ -363,23 +374,12 @@
                   <span class="text-amber-800">${item.faults}</span>
                 </div>
               </div>
-              <button
-                onclick="startNovacCheckout('${item.id}')"
-                ${!isAvailable ? 'disabled' : ''}
-                class="w-full py-2.5 rounded-lg font-extrabold text-xs transition ${
-                  isAvailable
-                    ? 'bg-[#F5B800] text-[#0B1F4D] hover:bg-yellow-400 shadow-sm'
-                    : 'bg-slate-200 text-slate-500 cursor-not-allowed'
-                }"
-              >
-                ${isAvailable ? `Pay ₦${(item.priceNgn + 50).toLocaleString()} via Novac (Includes ₦50 Fee)` : item.status}
-              </button>
+              ${actionButton}
             </div>
           </div>`;
         })
         .join('');
     }
-
     async function startNovacCheckout(listingId) {
       const res = await fetch(`${API_BASE}/orders/checkout`, {
         method: 'POST',
@@ -601,6 +601,18 @@ function openDisputeModal(orderId) {
       alert(data.message);
       await loadListings();
       await loadDashboard();
+    }
+    async function deleteListing(listingId) {
+      if (!confirm('Delete this listing?')) return;
+
+      const res = await fetch(`${API_BASE}/listings/${listingId}`, {
+        method: 'DELETE',
+        headers: { 'x-user-id': currentUserId }
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error);
+
+      await loadListings();
     }
     initApp();
   </script>

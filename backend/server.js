@@ -188,7 +188,25 @@ app.get('/api/listings', (req, res) => {
   }
   res.json({ listings: items, platformRevenueNgn: db.platformRevenueNgn });
 });
+// Delete a seller's own AVAILABLE listing
+app.delete('/api/listings/:listingId', requireVerifiedStudent, (req, res) => {
+  const listing = db.listings.get(req.params.listingId);
 
+  if (!listing) {
+    return res.status(404).json({ error: 'Listing not found.' });
+  }
+  if (listing.sellerId !== req.user.id) {
+    return res.status(403).json({ error: 'You can only delete your own listings.' });
+  }
+  if (listing.status === 'LOCKED') {
+    return res.status(400).json({
+      error: 'Cannot delete an item while buyer funds are locked in escrow.'
+    });
+  }
+
+  db.listings.delete(req.params.listingId);
+  res.json({ message: 'Listing deleted successfully.' });
+});
 app.post('/api/listings', requireVerifiedStudent, upload.single('itemPhoto'), (req, res) => {
   const { title, category, description, faults, meetupSpot, priceNgn } = req.body;
 
