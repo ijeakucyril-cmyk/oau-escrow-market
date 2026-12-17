@@ -338,13 +338,9 @@ const novacPayload = {
       transactionReference,
       amount: totalAmountNgn,
       currency: 'NGN',
-      redirectUrl: `${appUrl}/?reference=${transactionReference}`,
+      redirectUrl: `${appUrl}/`,
       customerEmail: req.user.email,
-      customerName: req.user.fullName,
-      metaData: JSON.stringify({
-        orderId: order.id,
-        listingId: listing.id
-      })
+      customerName: req.user.fullName
     };
 
     console.log('Sending to Novac:', `${NOVAC_BASE_URL}/api/v1/initiate`, novacPayload);
