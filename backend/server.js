@@ -345,10 +345,10 @@ const novacPayload = {
         email: req.user.email,
         name: req.user.fullName
       },
-      metaData: {
+    metaData: JSON.stringify({
         orderId: order.id,
         listingId: listing.id
-      }
+      })
     };
    
 
