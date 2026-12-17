@@ -341,15 +341,13 @@ const novacPayload = {
       redirectUrl: `${appUrl}/?reference=${transactionReference}`,
       customerEmail: req.user.email,
       customerName: req.user.fullName,
-      customer: {
-        email: req.user.email,
-        name: req.user.fullName
-      },
-    metaData: JSON.stringify({
+      metaData: JSON.stringify({
         orderId: order.id,
         listingId: listing.id
       })
     };
+
+    console.log('Sending to Novac:', `${NOVAC_BASE_URL}/api/v1/initiate`, novacPayload);
    
 
     const novacRes = await fetch(`${NOVAC_BASE_URL}/api/v1/initiate`, {
