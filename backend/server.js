@@ -346,10 +346,13 @@ const novacPayload = {
     console.log('Sending to Novac:', `${NOVAC_BASE_URL}/api/v1/initiate`, novacPayload);
    
 
+  const authKey = (process.env.NOVAC_SECRET_KEY || process.env.NOVAC_PUBLIC_KEY || '').trim();
+    console.log('Novac auth key prefix:', authKey.slice(0, 12));
+
     const novacRes = await fetch(`${NOVAC_BASE_URL}/api/v1/initiate`, {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${process.env.NOVAC_PUBLIC_KEY.trim()}`,
+        Authorization: `Bearer ${authKey}`,
         'Content-Type': 'application/json'
       },
       body: JSON.stringify(novacPayload)
