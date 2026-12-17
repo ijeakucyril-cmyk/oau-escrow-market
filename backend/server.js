@@ -156,7 +156,7 @@ app.get('/api/auth/me', (req, res) => {
 });
 
 app.post('/api/auth/register', upload.single('idPhoto'), async (req, res) => {
-  const { fullName, email, matricNo, password, bankCode, accountNumber, accountName } = req.body;
+  const { fullName, email, matricNo, password } = req.body;
 
   if (!fullName || !email || !matricNo || !password || !req.file) {
     return res.status(400).json({
@@ -188,9 +188,9 @@ app.post('/api/auth/register', upload.single('idPhoto'), async (req, res) => {
     passwordHash,
     isVerified: true,
     idCardImageUrl: `/uploads/${req.file.filename}`,
-    bankCode: bankCode || '058',
-    accountNumber: accountNumber || '0000000000',
-    accountName: (accountName || fullName).trim().toUpperCase()
+   bankCode: '',
+    accountNumber: '',
+    accountName: fullName.trim().toUpperCase()
   };
 
   db.users.set(id, user);
