@@ -334,16 +334,22 @@ app.post('/api/orders/checkout', requireVerifiedStudent, async (req, res) => {
     const rawAppUrl = (process.env.APP_URL || `${req.protocol}://${req.get('host')}`).trim();
     const appUrl = rawAppUrl.replace(/^\[([^\]]+)\]\([^)]+\)$/, '$1').replace(/\/+$/, '');
 
-    const novacPayload = {
+const novacPayload = {
       transactionReference,
       amount: totalAmountNgn,
       currency: 'NGN',
       redirectUrl: `${appUrl}/?reference=${transactionReference}`,
       customerEmail: req.user.email,
       customerName: req.user.fullName,
-      metaData: JSON.stringify({ orderId: order.id, listingId: listing.id })
+      customer: {
+        email: req.user.email,
+        name: req.user.fullName
+      },
+      metaData: {
+        orderId: order.id,
+        listingId: listing.id
+      }
     };
-
    
 
     const novacRes = await fetch(`${NOVAC_BASE_URL}/api/v1/initiate`, {
